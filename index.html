@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Famille – Messages & Visio GRATUITE</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Firebase (messages gratuits) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f6f8; padding:20px; }
+    h1 { text-align:center; }
+    .box { background:#fff; padding:15px; border-radius:10px; margin-bottom:15px; }
+    input, button { width:100%; padding:10px; margin-top:5px; }
+    #messages { height:200px; overflow-y:auto; border:1px solid #ccc; padding:10px; }
+  </style>
+</head>
+<body>
+
+<h1>👨‍👩‍👧‍👦 App Famille (100 % GRATUITE)</h1>
+
+<div class="box">
+  <strong>Ton prénom</strong>
+  <input id="name" placeholder="ex: maman, papa, leo" />
+  <button onclick="connect()">Se connecter</button>
+</div>
+
+<div class="box">
+  <strong>Messages famille</strong>
+  <div id="messages"></div>
+  <input id="msg" placeholder="Message..." />
+  <button onclick="sendMessage()">Envoyer</button>
+</div>
+
+<div class="box">
+  <strong>Visio famille (GRATUITE)</strong>
+  <p>La visio s’ouvre dans un nouvel onglet (sans modérateur)</p>
+  <button onclick="openVisio()">🎥 Ouvrir la visio famille</button>
+</div>
+
+<script>
+  // 🔹 Firebase CONFIG (messages – gratuit)
+  const firebaseConfig = {
+    apiKey: "demo",
+    authDomain: "demo.firebaseapp.com",
+    databaseURL: "https://public-family-chat-default-rtdb.firebaseio.com",
+    projectId: "demo"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+  let username = '';
+
+  function connect() {
+    username = document.getElementById('name').value.trim();
+    if (!username) return alert('Entre un prénom');
+
+    db.ref('messages').limitToLast(50).on('child_added', snap => {
+      const m = snap.val();
+      const div = document.createElement('div');
+      div.innerHTML = `<strong>${m.user} :</strong> ${m.text}`;
+      document.getElementById('messages').appendChild(div);
+    });
+  }
+
+  function sendMessage() {
+    const text = document.getElementById('msg').value;
+    if (!text || !username) return;
+    db.ref('messages').push({ user: username, text });
+    document.getElementById('msg').value = '';
+  }
+
+  function openVisio() {
+    window.open('https://meet.jit.si/FamilleChezNousGratuite', '_blank');
+  }
+</script>
+
+</body>
+</html>
